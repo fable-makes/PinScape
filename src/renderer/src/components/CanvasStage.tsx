@@ -60,7 +60,7 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
           depth,
           sizeSeed: Math.random(),
           drift: randomBetween(-8, 8),
-          rotation: current.randomRotation ? randomBetween(-0.055, 0.055) : 0,
+          rotation: randomBetween(-0.055, 0.055),
           phase: randomBetween(0, Math.PI * 2)
         }
       })
@@ -126,7 +126,7 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
 
       const current = settingsRef.current
       const depthAmount = current.depth / 100
-      const nearScale = 0.55 + card.depth * 0.72 * depthAmount
+      const nearScale = 1 + (card.depth - 0.5) * 0.82 * depthAmount
       const sizeVariation = 1 + ((card.sizeSeed - 0.5) * 1.3 * (current.variation / 100))
       const baseSize = current.imageSize * nearScale * sizeVariation
       const aspect = Math.max(0.55, Math.min(1.8, image.naturalWidth / image.naturalHeight))
@@ -172,7 +172,7 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
         const movement = current.speed * 0.56 * delta
 
         for (const card of cardsRef.current) {
-          const depthSpeed = 0.32 + card.depth * 0.88
+          const depthSpeed = 0.86 + (card.depth - 0.5) * 0.76 * (current.depth / 100)
           const distance = movement * depthSpeed
           card.x += card.drift * delta * 0.28
 
