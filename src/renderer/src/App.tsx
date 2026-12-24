@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import {
   Aperture,
   ArrowDown,
@@ -124,7 +124,7 @@ function AngleDial({
     onChange(degrees)
   }
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 5 : 1
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
       event.preventDefault()
