@@ -11,6 +11,7 @@ declare global {
       getSettings: () => Promise<AppSettings>
       saveSettings: (settings: AppSettings) => Promise<AppSettings>
       setFullscreen: (enabled: boolean) => Promise<boolean>
+      isPreview?: boolean
     }
   }
 }

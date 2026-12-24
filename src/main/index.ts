@@ -167,7 +167,10 @@ function normalizeSettings(value: Partial<AppSettings> | null | undefined): AppS
     density: Math.round(clamp(input.density, 6, 32, DEFAULT_SETTINGS.density)),
     randomRotation: typeof input.travelAngle === 'number' && typeof input.randomRotation === 'boolean'
       ? input.randomRotation
-      : DEFAULT_SETTINGS.randomRotation
+      : DEFAULT_SETTINGS.randomRotation,
+    beveledEdges: typeof input.beveledEdges === 'boolean'
+      ? input.beveledEdges
+      : DEFAULT_SETTINGS.beveledEdges
   }
 }
 

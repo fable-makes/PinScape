@@ -11,6 +11,7 @@ export interface AppSettings {
   backgroundColor: string
   backgroundOpacity: number
   randomRotation: boolean
+  beveledEdges: boolean
 }
 
 export interface LibraryImage {
@@ -33,5 +34,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   density: 15,
   backgroundColor: '#252A47',
   backgroundOpacity: 100,
-  randomRotation: false
+  randomRotation: false,
+  beveledEdges: false
 }

@@ -11,7 +11,8 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit",
-    "dist:win": "npm run typecheck && npm run build && electron-builder --win nsis portable --publish never"
+    "dist:win": "npm run typecheck && npm run build && electron-builder --win nsis portable --publish never",
+    "build:preview": "vite build --config preview.vite.config.ts"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

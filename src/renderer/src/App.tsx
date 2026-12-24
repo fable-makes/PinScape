@@ -427,13 +427,13 @@ function App() {
           <div className="library-card-icon"><Layers3 size={16} /></div>
           <div className="library-card-copy">
             <strong>{images.length} {images.length === 1 ? 'image' : 'images'}</strong>
-            <span>Stored on this device</span>
+            <span>{window.pinscape.isPreview ? 'Preview collection' : 'Stored on this device'}</span>
           </div>
           <span className="local-dot" />
         </div>
 
         <div className="sidebar-bottom">
-          <div className="local-status"><span className="status-dot" /> Local library connected</div>
+          <div className="local-status"><span className="status-dot" /> {window.pinscape.isPreview ? 'Browser preview · demo data' : 'Local library connected'}</div>
           <div className="sidebar-version">EARLY ACCESS <span>·</span> 0.1.0</div>
         </div>
       </aside>
@@ -446,7 +446,7 @@ function App() {
             <strong>{activeView === 'studio' ? 'Studio' : activeView === 'library' ? 'Image library' : 'Customize'}</strong>
           </div>
           <div className="topbar-actions">
-            <div className="local-pill"><span /> Saved locally</div>
+            <div className="local-pill"><span /> {window.pinscape.isPreview ? 'Preview mode' : 'Saved locally'}</div>
             <button className="topbar-icon-button" title="Help and information" onClick={() => setError('Your images stay on this device. Pinterest connection is planned for a future version.')}>
               <CircleHelp size={17} />
             </button>
@@ -704,6 +704,11 @@ function App() {
                     <label className="toggle-row">
                       <span className="toggle-copy"><strong>Natural rotation</strong><small>Add a subtle, random angle to each image.</small></span>
                       <input type="checkbox" checked={settings.randomRotation} onChange={(event) => updateSetting('randomRotation', event.currentTarget.checked)} />
+                      <span className="toggle-track" />
+                    </label>
+                    <label className="toggle-row">
+                      <span className="toggle-copy"><strong>Beveled edges</strong><small>Add a subtle raised highlight and shadow to each frame.</small></span>
+                      <input type="checkbox" checked={settings.beveledEdges} onChange={(event) => updateSetting('beveledEdges', event.currentTarget.checked)} />
                       <span className="toggle-track" />
                     </label>
                   </div>
