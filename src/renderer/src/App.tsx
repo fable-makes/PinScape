@@ -707,7 +707,7 @@ function App() {
                       <span className="toggle-track" />
                     </label>
                     <label className="toggle-row">
-                      <span className="toggle-copy"><strong>Beveled edges</strong><small>Add a subtle raised highlight and shadow to each frame.</small></span>
+                      <span className="toggle-copy"><strong>Rounded corners</strong><small>Soften the corners of each image, or keep them square.</small></span>
                       <input type="checkbox" checked={settings.beveledEdges} onChange={(event) => updateSetting('beveledEdges', event.currentTarget.checked)} />
                       <span className="toggle-track" />
                     </label>
