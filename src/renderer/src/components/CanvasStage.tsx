@@ -328,7 +328,13 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
       context.shadowOffsetY = 4 + card.depth * 6
       context.fillStyle = 'rgba(255, 255, 255, 0.10)'
       context.beginPath()
-      context.roundRect(-cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, 9)
+      context.roundRect(
+        -cardWidth / 2,
+        -cardHeight / 2,
+        cardWidth,
+        cardHeight,
+        current.beveledEdges ? 14 : 0
+      )
       context.fill()
       context.clip()
       context.drawImage(image, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight)
@@ -338,29 +344,6 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
       context.strokeStyle = 'rgba(255, 255, 255, ' + (0.08 + card.depth * 0.08) + ')'
       context.lineWidth = 1
       context.stroke()
-
-      if (current.beveledEdges) {
-        const inset = 2
-        context.lineWidth = 1.1
-        context.lineCap = 'round'
-        context.lineJoin = 'round'
-
-        context.beginPath()
-        context.moveTo(-cardWidth / 2 + inset, cardHeight / 2 - inset)
-        context.lineTo(-cardWidth / 2 + inset, -cardHeight / 2 + 8)
-        context.quadraticCurveTo(-cardWidth / 2 + inset, -cardHeight / 2 + inset, -cardWidth / 2 + 8, -cardHeight / 2 + inset)
-        context.lineTo(cardWidth / 2 - inset, -cardHeight / 2 + inset)
-        context.strokeStyle = 'rgba(255, 255, 255, 0.42)'
-        context.stroke()
-
-        context.beginPath()
-        context.moveTo(-cardWidth / 2 + inset, cardHeight / 2 - inset)
-        context.lineTo(cardWidth / 2 - 8, cardHeight / 2 - inset)
-        context.quadraticCurveTo(cardWidth / 2 - inset, cardHeight / 2 - inset, cardWidth / 2 - inset, cardHeight / 2 - 8)
-        context.lineTo(cardWidth / 2 - inset, -cardHeight / 2 + 8)
-        context.strokeStyle = 'rgba(0, 0, 0, 0.42)'
-        context.stroke()
-      }
 
       context.restore()
     }
