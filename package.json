@@ -1,0 +1,64 @@
+{
+  "name": "pinscape",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A customizable desktop screensaver for your image collection.",
+  "main": "out/main/index.js",
+  "author": "Fable",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "dist:win": "npm run typecheck && npm run build && electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^6.0.0",
+    "typescript": "^5.9.3"
+  },
+  "build": {
+    "appId": "com.fablemakes.pinscape",
+    "productName": "PinScape",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
