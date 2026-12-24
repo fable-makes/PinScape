@@ -1,14 +1,15 @@
-export type MotionDirection = 'up' | 'down' | 'diagonal'
-export type BackdropStyle = 'midnight' | 'charcoal' | 'warm'
+export type MotionDirection = 'up' | 'down'
 
 export interface AppSettings {
   direction: MotionDirection
+  travelAngle: number
   speed: number
   depth: number
   imageSize: number
   variation: number
   density: number
-  backdrop: BackdropStyle
+  backgroundColor: string
+  backgroundOpacity: number
   randomRotation: boolean
 }
 
@@ -23,12 +24,14 @@ export interface LibraryImage {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  direction: 'diagonal',
+  direction: 'up',
+  travelAngle: 0,
   speed: 32,
   depth: 72,
   imageSize: 190,
   variation: 48,
   density: 15,
-  backdrop: 'midnight',
-  randomRotation: true
+  backgroundColor: '#252A47',
+  backgroundOpacity: 100,
+  randomRotation: false
 }

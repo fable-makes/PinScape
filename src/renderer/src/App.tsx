@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react'
 import {
   Aperture,
   ArrowDown,
@@ -25,7 +25,7 @@ import {
   X
 } from 'lucide-react'
 import CanvasStage from './components/CanvasStage'
-import type { AppSettings, BackdropStyle, LibraryImage, MotionDirection } from '@shared/types'
+import type { AppSettings, LibraryImage, MotionDirection } from '@shared/types'
 import { DEFAULT_SETTINGS } from '@shared/types'
 
 type View = 'studio' | 'library' | 'customize'
@@ -78,65 +78,97 @@ function RangeControl({
   )
 }
 
-function DirectionPicker({
+function DirectionToggle({
   value,
   onChange
 }: {
   value: MotionDirection
   onChange: (value: MotionDirection) => void
 }) {
-  const directions: { value: MotionDirection; label: string; icon: typeof ArrowUp }[] = [
-    { value: 'up', label: 'Up', icon: ArrowUp },
-    { value: 'down', label: 'Down', icon: ArrowDown },
-    { value: 'diagonal', label: 'Diagonal', icon: MoveDiagonal }
-  ]
+  const Icon = value === 'up' ? ArrowUp : ArrowDown
 
   return (
-    <div className="direction-picker">
-      {directions.map((direction) => {
-        const Icon = direction.icon
-        return (
-          <button
-            key={direction.value}
-            className={'direction-option' + (value === direction.value ? ' selected' : '')}
-            onClick={() => onChange(direction.value)}
-          >
-            <Icon size={16} strokeWidth={1.8} />
-            <span>{direction.label}</span>
-            {value === direction.value && <Check size={13} className="direction-check" />}
-          </button>
-        )
-      })}
-    </div>
+    <button
+      className="direction-toggle"
+      type="button"
+      aria-pressed={value === 'down'}
+      aria-label={value === 'up' ? 'Switch to downward travel' : 'Switch to upward travel'}
+      onClick={() => onChange(value === 'up' ? 'down' : 'up')}
+    >
+      <span className="direction-toggle-icon"><Icon size={15} strokeWidth={1.9} /></span>
+      <span className="direction-toggle-copy">
+        <strong>{value === 'up' ? 'Upward' : 'Downward'}</strong>
+        <small>Reverse flow</small>
+      </span>
+      <span className="direction-toggle-state"><Check size={12} /></span>
+    </button>
   )
 }
 
-function BackdropPicker({
+function AngleDial({
   value,
-  onChange
+  onChange,
+  compact = false
 }: {
-  value: BackdropStyle
-  onChange: (value: BackdropStyle) => void
+  value: number
+  onChange: (value: number) => void
+  compact?: boolean
 }) {
-  const choices: { value: BackdropStyle; label: string; color: string }[] = [
-    { value: 'midnight', label: 'Midnight', color: '#151925' },
-    { value: 'charcoal', label: 'Charcoal', color: '#28282b' },
-    { value: 'warm', label: 'Warm', color: '#322b26' }
-  ]
+  const dragging = useRef(false)
+
+  const updateFromPointer = (clientX: number, clientY: number, element: HTMLDivElement) => {
+    const bounds = element.getBoundingClientRect()
+    const dx = clientX - (bounds.left + bounds.width / 2)
+    const dy = clientY - (bounds.top + bounds.height / 2)
+    const degrees = Math.round((Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360)
+    onChange(degrees)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 5 : 1
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      onChange((value + step) % 360)
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      onChange((value - step + 360) % 360)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      onChange(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      onChange(359)
+    }
+  }
 
   return (
-    <div className="backdrop-picker">
-      {choices.map((choice) => (
-        <button
-          key={choice.value}
-          className={'backdrop-option' + (value === choice.value ? ' selected' : '')}
-          onClick={() => onChange(choice.value)}
-        >
-          <span className="backdrop-swatch" style={{ background: choice.color }} />
-          <span>{choice.label}</span>
-          {value === choice.value && <Check size={13} />}
-        </button>
-      ))}
+    <div className={'angle-dial-shell' + (compact ? ' compact' : '')}>
+      <div
+        className="angle-dial"
+        role="slider"
+        aria-label="Travel angle"
+        aria-valuemin={0}
+        aria-valuemax={359}
+        aria-valuenow={value}
+        aria-valuetext={value + ' degrees'}
+        tabIndex={0}
+        style={{ '--angle-deg': value + 'deg' } as CSSProperties & { '--angle-deg': string }}
+        onPointerDown={(event) => {
+          dragging.current = true
+          event.currentTarget.setPointerCapture(event.pointerId)
+          updateFromPointer(event.clientX, event.clientY, event.currentTarget)
+        }}
+        onPointerMove={(event) => {
+          if (dragging.current) updateFromPointer(event.clientX, event.clientY, event.currentTarget)
+        }}
+        onPointerUp={() => { dragging.current = false }}
+        onPointerCancel={() => { dragging.current = false }}
+        onKeyDown={handleKeyDown}
+      >
+        <span className="angle-dial-needle" />
+        <span className="angle-dial-center">{value}°</span>
+      </div>
+      {!compact && <span className="angle-dial-help">Drag around the dial to set the travel angle</span>}
     </div>
   )
 }
@@ -299,6 +331,11 @@ function App() {
     revealImmersiveControls()
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [immersive, exitScreensaver])
+
+  const activeAngle = (settings.travelAngle + (settings.direction === 'down' ? 180 : 0)) % 360
+  const setActiveAngle = (angle: number) => {
+    updateSetting('travelAngle', (angle + (settings.direction === 'down' ? 180 : 0)) % 360)
+  }
 
   const filteredImages = images.filter((image) =>
     image.name.toLowerCase().includes(search.toLowerCase())
@@ -489,8 +526,16 @@ function App() {
                 </div>
 
                 <div className="quick-control-block">
-                  <span className="control-title">Direction</span>
-                  <DirectionPicker value={settings.direction} onChange={(value) => updateSetting('direction', value)} />
+                  <div className="quick-motion-controls">
+                    <div className="quick-direction-control">
+                      <span className="control-title">Flow</span>
+                      <DirectionToggle value={settings.direction} onChange={(value) => updateSetting('direction', value)} />
+                    </div>
+                    <div className="quick-angle-control">
+                      <span className="control-title">Travel angle</span>
+                      <AngleDial compact value={activeAngle} onChange={setActiveAngle} />
+                    </div>
+                  </div>
                 </div>
                 <div className="quick-control-block">
                   <RangeControl label="Movement speed" detail="A slower drift feels more ambient" value={settings.speed} minimum={5} maximum={90} onChange={(value) => updateSetting('speed', value)} />
@@ -591,12 +636,18 @@ function App() {
                     <div><h2>Movement</h2><p>Choose how your collection travels.</p></div>
                   </div>
                   <div className="settings-content">
-                    <div className="settings-field">
-                      <span className="control-title">Direction</span>
-                      <DirectionPicker value={settings.direction} onChange={(value) => updateSetting('direction', value)} />
+                    <div className="movement-control-grid">
+                      <div className="settings-field">
+                        <span className="control-title">Flow direction</span>
+                        <DirectionToggle value={settings.direction} onChange={(value) => updateSetting('direction', value)} />
+                      </div>
+                      <div className="settings-field angle-field">
+                        <span className="control-title">Travel angle</span>
+                        <AngleDial value={activeAngle} onChange={setActiveAngle} />
+                      </div>
                     </div>
-                    <RangeControl label="Speed" detail="How quickly the images move across the canvas" value={settings.speed} minimum={5} maximum={90} onChange={(value) => updateSetting('speed', value)} />
-                    <div className="settings-hint"><CircleHelp size={14} /> Lower speeds create a quieter, more relaxed atmosphere.</div>
+                    <RangeControl label="Speed" detail="How quickly the images travel across the grid" value={settings.speed} minimum={5} maximum={90} onChange={(value) => updateSetting('speed', value)} />
+                    <div className="settings-hint"><CircleHelp size={14} /> Images keep their spacing as they move through the grid.</div>
                   </div>
                 </div>
 
@@ -620,9 +671,36 @@ function App() {
                   </div>
                   <div className="settings-content settings-stack">
                     <div className="settings-field">
-                      <span className="control-title">Background tone</span>
-                      <BackdropPicker value={settings.backdrop} onChange={(value) => updateSetting('backdrop', value)} />
+                      <span className="control-title">Background colour</span>
+                      <div className="background-colour-row">
+                        <label className="colour-picker-control">
+                          <input
+                            className="background-colour-input"
+                            type="color"
+                            value={settings.backgroundColor}
+                            onChange={(event) => updateSetting('backgroundColor', event.currentTarget.value)}
+                            aria-label="Choose background colour"
+                          />
+                          <span className="background-colour-hex">{settings.backgroundColor.toUpperCase()}</span>
+                        </label>
+                        <button
+                          className={'transparency-chip' + (settings.backgroundOpacity === 0 ? ' selected' : '')}
+                          type="button"
+                          onClick={() => updateSetting('backgroundOpacity', 0)}
+                        >
+                          Transparent
+                        </button>
+                      </div>
                     </div>
+                    <RangeControl
+                      label="Background opacity"
+                      detail="Lower opacity lets the surface underneath show through"
+                      value={settings.backgroundOpacity}
+                      minimum={0}
+                      maximum={100}
+                      suffix="%"
+                      onChange={(value) => updateSetting('backgroundOpacity', value)}
+                    />
                     <label className="toggle-row">
                       <span className="toggle-copy"><strong>Natural rotation</strong><small>Add a subtle, random angle to each image.</small></span>
                       <input type="checkbox" checked={settings.randomRotation} onChange={(event) => updateSetting('randomRotation', event.currentTarget.checked)} />
@@ -643,14 +721,14 @@ function App() {
                     {images.length === 0 && <div className="mini-preview-empty"><Images size={22} /><span>Add images to preview your settings.</span></div>}
                   </div>
                   <div className="customize-preview-footer">
-                    <span>{settings.direction === 'up' ? 'Moving upward' : settings.direction === 'down' ? 'Moving downward' : 'Drifting diagonally'}</span>
+                    <span>{settings.direction === 'up' ? 'Moving upward' : 'Moving downward'} · {activeAngle}°</span>
                     <span>{settings.speed}% speed</span>
                   </div>
                 </div>
                 <div className="tip-card">
                   <div className="tip-icon"><Sparkles size={16} /></div>
                   <strong>A starting point</strong>
-                  <p>Try diagonal movement, medium depth and a slower speed for a soft, layered feeling.</p>
+                  <p>Try a gentle angle, medium depth and a slower speed for a composed, layered feeling.</p>
                   <button onClick={() => setSettings({ ...DEFAULT_SETTINGS, speed: 24, depth: 78, variation: 56 })}>Try a softer preset <ChevronRight size={14} /></button>
                 </div>
                 <div className="privacy-note"><Check size={15} /><span>All preferences save automatically on this device.</span></div>

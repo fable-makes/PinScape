@@ -150,22 +150,22 @@ function clamp(value: unknown, minimum: number, maximum: number, fallback: numbe
 
 function normalizeSettings(value: Partial<AppSettings> | null | undefined): AppSettings {
   const input = value ?? {}
-  const direction = input.direction === 'up' || input.direction === 'down' || input.direction === 'diagonal'
-    ? input.direction
-    : DEFAULT_SETTINGS.direction
-  const backdrop = input.backdrop === 'charcoal' || input.backdrop === 'warm' || input.backdrop === 'midnight'
-    ? input.backdrop
-    : DEFAULT_SETTINGS.backdrop
+  const direction = input.direction === 'down' ? 'down' : 'up'
+  const backgroundColor = typeof input.backgroundColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(input.backgroundColor)
+    ? input.backgroundColor
+    : DEFAULT_SETTINGS.backgroundColor
 
   return {
     direction,
-    backdrop,
+    travelAngle: Math.round(clamp(input.travelAngle, 0, 359, DEFAULT_SETTINGS.travelAngle)),
+    backgroundColor,
+    backgroundOpacity: clamp(input.backgroundOpacity, 0, 100, DEFAULT_SETTINGS.backgroundOpacity),
     speed: clamp(input.speed, 5, 90, DEFAULT_SETTINGS.speed),
     depth: clamp(input.depth, 0, 100, DEFAULT_SETTINGS.depth),
     imageSize: clamp(input.imageSize, 90, 330, DEFAULT_SETTINGS.imageSize),
     variation: clamp(input.variation, 0, 100, DEFAULT_SETTINGS.variation),
     density: Math.round(clamp(input.density, 6, 32, DEFAULT_SETTINGS.density)),
-    randomRotation: typeof input.randomRotation === 'boolean'
+    randomRotation: typeof input.travelAngle === 'number' && typeof input.randomRotation === 'boolean'
       ? input.randomRotation
       : DEFAULT_SETTINGS.randomRotation
   }

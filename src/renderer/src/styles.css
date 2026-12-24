@@ -498,34 +498,121 @@ button:disabled { cursor: wait; opacity: 0.65; }
 .quick-control-block { padding: 15px 0; border-top: 1px solid #2a2b33; }
 .quick-control-block:first-of-type { padding-top: 0; border-top: 0; }
 .control-title { display: block; margin-bottom: 10px; color: #d2d2d9; font-size: 10px; font-weight: 600; }
-.direction-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.direction-option {
-  position: relative;
-  min-width: 0;
-  min-height: 57px;
-  display: flex;
-  flex-direction: column;
+.quick-motion-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 7px 4px;
-  border: 1px solid #31323b;
+  gap: 12px;
+}
+.quick-direction-control, .quick-angle-control { min-width: 0; }
+.quick-angle-control { display: flex; flex-direction: column; align-items: center; }
+.direction-toggle {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border: 1px solid #363744;
   border-radius: 8px;
   background: #202127;
-  color: #a6a7b1;
-  font-size: 9px;
+  color: #d5d6df;
+  text-align: left;
   cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  transition: border-color 150ms ease, background 150ms ease;
 }
-.direction-option:hover { border-color: #53566c; color: #e1e2e9; }
-.direction-option.selected {
-  border-color: #7782df;
-  background: rgba(105,117,214,0.14);
-  color: #dfe2ff;
-  box-shadow: inset 0 0 0 1px rgba(116,129,222,0.12);
+.direction-toggle:hover { border-color: #60658b; background: #252630; }
+.direction-toggle-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  background: rgba(112, 124, 220, 0.13);
+  color: #aab2ff;
 }
-.direction-option.selected > svg:first-child { color: #aab2ff; }
-.direction-check { position: absolute; top: 5px; right: 5px; color: #abb3ff; }
+.direction-toggle-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.direction-toggle-copy strong { color: #e1e2e9; font-size: 10px; font-weight: 600; }
+.direction-toggle-copy small { color: #777986; font-size: 8px; }
+.direction-toggle-state { display: grid; place-items: center; color: #8791e8; opacity: 0; }
+.direction-toggle[aria-pressed="true"] .direction-toggle-state { opacity: 1; }
+
+.angle-dial-shell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.angle-dial {
+  --angle-deg: 0deg;
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #7b86e2 0deg var(--angle-deg), #383a46 var(--angle-deg) 360deg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04), 0 5px 16px rgba(0,0,0,0.15);
+}
+.angle-dial:active { cursor: grabbing; }
+.angle-dial:focus-visible { outline: 2px solid rgba(132,145,242,0.9); outline-offset: 4px; }
+.angle-dial::before {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  content: '';
+  background: #1b1c23;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.045);
+}
+.angle-dial-needle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 35px;
+  margin-top: -35px;
+  margin-left: -1px;
+  border-radius: 3px;
+  background: #c7ccff;
+  transform: rotate(var(--angle-deg));
+  transform-origin: 50% 100%;
+  box-shadow: 0 0 7px rgba(139,150,255,0.45);
+}
+.angle-dial-needle::after {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #e1e4ff;
+  border-radius: 50%;
+  content: '';
+  background: #7783e4;
+  transform: translateX(-50%);
+}
+.angle-dial-center {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border: 1px solid #343642;
+  border-radius: 50%;
+  background: #20212a;
+  color: #e2e4ff;
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.angle-dial-help { color: #777984; font-size: 9px; text-align: center; }
+.angle-dial-shell.compact { gap: 0; }
+.angle-dial-shell.compact .angle-dial { width: 76px; height: 76px; }
+.angle-dial-shell.compact .angle-dial::before { inset: 4px; }
+.angle-dial-shell.compact .angle-dial-needle { height: 25px; margin-top: -25px; }
+.angle-dial-shell.compact .angle-dial-center { width: 34px; height: 34px; font-size: 9px; }
+
 
 .range-control { display: flex; flex-direction: column; gap: 8px; }
 .range-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -758,28 +845,52 @@ button:disabled { cursor: wait; opacity: 0.65; }
 .settings-card-heading p { margin: 0; color: #858691; font-size: 9px; }
 .settings-content { display: flex; flex-direction: column; gap: 18px; padding: 18px; }
 .settings-stack { gap: 21px; }
+.movement-control-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  align-items: center;
+  gap: 20px;
+}
+.angle-field { align-items: center; }
+.angle-field .control-title { align-self: flex-start; }
+.quick-angle-control .control-title { margin-bottom: 7px; }
 .settings-field { display: flex; flex-direction: column; gap: 9px; }
 .settings-hint { display: flex; align-items: center; gap: 7px; padding-top: 11px; border-top: 1px solid #2a2b33; color: #777984; font-size: 9px; }
 .settings-hint svg { flex: 0 0 auto; color: #9298d8; }
 
-.backdrop-picker { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-.backdrop-option {
+.background-colour-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.colour-picker-control {
   min-width: 0;
-  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 9px;
-  border: 1px solid #34353f;
+  gap: 10px;
+  cursor: pointer;
+}
+.background-colour-input {
+  width: 35px;
+  height: 35px;
+  padding: 3px;
+  border: 1px solid #3d3f4b;
   border-radius: 8px;
   background: #202127;
-  color: #b8b9c2;
+  cursor: pointer;
+}
+.background-colour-input::-webkit-color-swatch-wrapper { padding: 0; }
+.background-colour-input::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.background-colour-input::-moz-color-swatch { border: 0; border-radius: 5px; }
+.background-colour-hex { color: #bfc0ca; font-size: 10px; font-variant-numeric: tabular-nums; }
+.transparency-chip {
+  min-height: 31px;
+  padding: 0 10px;
+  border: 1px solid #383a46;
+  border-radius: 7px;
+  background: #202127;
+  color: #a7a8b2;
   font-size: 9px;
   cursor: pointer;
 }
-.backdrop-option.selected { border-color: #727edb; background: rgba(105,117,214,0.12); color: #eaebff; }
-.backdrop-option > svg { margin-left: auto; color: #aab2ff; }
-.backdrop-swatch { width: 19px; height: 19px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; }
+.transparency-chip:hover { border-color: #6974c8; color: #e0e3ff; }
+.transparency-chip.selected { border-color: #737fda; background: rgba(105,117,214,0.14); color: #dfe2ff; }
 
 .toggle-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; cursor: pointer; }
 .toggle-copy { display: flex; flex-direction: column; gap: 4px; }
@@ -894,6 +1005,8 @@ button:disabled { cursor: wait; opacity: 0.65; }
 
 @media (max-width: 1080px) {
   .studio-layout, .customize-layout { grid-template-columns: 1fr; }
+  .quick-motion-controls { grid-template-columns: minmax(0,1fr) auto; }
+  .movement-control-grid { grid-template-columns: minmax(0, 1fr) 150px; }
   .quick-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
   .panel-heading, .panel-footer-link { grid-column: 1 / -1; }
   .quick-control-block:nth-of-type(2) { border-top: 0; }
@@ -903,6 +1016,8 @@ button:disabled { cursor: wait; opacity: 0.65; }
 
 @media (max-width: 760px) {
   .app-shell { grid-template-columns: 1fr; }
+  .movement-control-grid { grid-template-columns: minmax(0,1fr) 132px; gap: 12px; }
+  .angle-dial-shell:not(.compact) .angle-dial { width: 92px; height: 92px; }
   .sidebar { display: none; }
   .app-topbar { padding: 0 18px; }
   .page-content { padding: 27px 18px 35px; }
