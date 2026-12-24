@@ -53,8 +53,7 @@
             "x64"
           ]
         }
-      ],
-      "artifactName": "PinScape-${version}-${arch}.${ext}"
+      ]
     },
     "nsis": {
       "oneClick": false,
