@@ -97,7 +97,7 @@ export default function CanvasStage({ images, settings, playing }: CanvasStagePr
     }
 
     const paintBackground = (backdrop: AppSettings['backdrop']) => {
-      const backgrounds = {
+      const backgrounds: Record<AppSettings['backdrop'], [string, string, string]> = {
         midnight: ['#111319', '#1a1d28', 'rgba(94, 108, 190, 0.10)'],
         charcoal: ['#171719', '#252528', 'rgba(255, 255, 255, 0.045)'],
         warm: ['#24211f', '#302a26', 'rgba(194, 151, 111, 0.10)']
